@@ -446,14 +446,34 @@ body:has(.dock:not(.dock-off)) .footer { padding-bottom: 400px; }
 .dock-volume { display: flex; align-items: center; gap: 4px; margin-left: auto; width: 150px; }
 
 /* Footer */
-.footer { background: var(--ink); padding-block: clamp(56px, 7vw, 100px) 32px; }
-.footer-top { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; }
-.footer-line { font-size: clamp(28px, 3.6vw, 50px); max-width: 11em; }
-.footer ul { columns: 2; column-gap: 32px; }
-.footer li a { display: inline-block; padding-block: 9px; text-decoration: none; font-weight: 600; }
-.footer li a:hover { text-decoration: underline; }
-.footer-mark { width: 100%; margin-top: clamp(48px, 7vw, 96px); }
-.footer-legal { margin-top: 32px; font-size: 15px; color: var(--grey); }
+.footer { background: var(--ink); padding-block: clamp(40px, 5vw, 72px) 32px; }
+.footer h2 { font-size: 16px; font-weight: 400; color: var(--grey); margin-bottom: 10px; }
+.footer-top { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px clamp(40px, 6vw, 96px); padding-block: clamp(48px, 6vw, 88px); }
+.footer-line { font-size: clamp(30px, 3.6vw, 52px); max-width: 9em; }
+.footer-links { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 32px 24px; }
+.footer-links a { display: inline-block; padding-block: 8px; font-size: 18px; font-weight: 700; text-decoration: none; background: linear-gradient(var(--red), var(--red)) 0 calc(100% - 5px) / 0 3px no-repeat; transition: background-size 0.3s; }
+.footer-links a:is(:hover, :focus-visible) { background-size: 100% 3px; }
+.footer-contact { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 32px 40px; padding-block: clamp(28px, 3vw, 40px); border-block: 1px solid #4a3c3e; font-style: normal; }
+.footer-contact a { display: block; width: fit-content; font-size: 18px; font-weight: 600; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+.footer-contact a + a { margin-top: 8px; }
+.footer-contact a span { display: block; }
+.footer-contact a:hover { text-decoration: underline; }
+.footer-mark { width: 100%; margin-top: clamp(40px, 5vw, 72px); }
+.footer-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; margin-top: 32px; font-size: 15px; color: var(--grey); }
+
+/* The song on air, drawn across the top of the footer */
+.foot-radio { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px clamp(16px, 2vw, 28px); }
+.foot-play { display: grid; place-items: center; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 50%; background: var(--red); transition: background-color 0.2s, color 0.2s, transform 0.2s; }
+.foot-play:hover { transform: scale(1.06); }
+.foot-play svg { width: 32px; height: 32px; }
+.on .foot-play { background: var(--white); color: var(--red); }
+.foot-song p { font-size: 16px; color: var(--grey); }
+.foot-song b { display: block; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.15; }
+.foot-next { text-align: right; font-size: 16px; font-variant-numeric: tabular-nums; }
+.foot-next span { display: block; color: var(--grey); }
+.foot-wave { grid-column: 1 / -1; width: 100%; height: clamp(64px, 8vw, 120px); fill: #4a3c3e; }
+.foot-done { fill: var(--white); transition: clip-path 1s linear; }
+.on .foot-done { fill: #f0353c; }
 
 @media (max-width: 1100px) {
   .nav-links, .nav-cta { display: none; }
@@ -508,6 +528,11 @@ body:has(.dock:not(.dock-off)) .footer { padding-bottom: 400px; }
 }
 @media (max-width: 560px) {
   .doors, .form, .ways div { grid-template-columns: minmax(0, 1fr); }
+  .footer-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-contact { grid-template-columns: minmax(0, 1fr); }
+  .foot-radio { grid-template-columns: auto minmax(0, 1fr); gap: 18px 16px; }
+  .foot-play { width: 60px; height: 60px; }
+  .foot-next { grid-column: 1 / -1; order: 1; display: flex; justify-content: space-between; gap: 16px; text-align: left; }
   .field.half { grid-column: 1 / -1; }
   .sleeves { gap: 30px 26px; }
   .sleeve h3 { font-size: 18px; }
