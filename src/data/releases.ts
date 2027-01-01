@@ -1,4 +1,4 @@
-import { tracks, type Track } from './tracks';
+import type { Track } from './tracks';
 
 export type Release = {
   id: string;
@@ -18,10 +18,12 @@ export type Release = {
   spotifyPlaylist?: string;
   /** Filled in from tracks.ts when the song is on YouTube */
   song?: Track;
+  /** Filled in: which colours a designed cover gets */
+  tone?: number;
 };
 
 /** Releases with their own text or track list. Every other song gets its page straight from tracks.ts. */
-const written: Release[] = [
+export const written: Release[] = [
   {
     id: 'Shades_of_Romance',
     title: 'Shades of Romance',
@@ -125,30 +127,33 @@ const written: Release[] = [
   },
 ];
 
-const address = (title: string) => title.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '');
+/** A song's own page is named after its title. A title without English letters uses the YouTube id. */
+export const address = (t: Pick<Track, 'id' | 'title'>) => t.title.replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '') || t.id;
 
 const dateOf = (r: Release) => r.song?.date ?? r.date ?? '';
 
-/** Newest first. Releases without a date come last. */
-export const releases: Release[] = [
-  ...written.map((r) => ({ ...r, song: tracks.find((t) => t.releaseId === r.id) })),
-  ...tracks
-    .filter((t) => !t.releaseId)
-    .map((t) => ({
-      id: address(t.title),
-      title: t.title,
-      artist: t.artist,
-      artistIds: t.artistIds,
-      type: 'Single' as const,
-      cover: t.cover,
-      description: t.note,
-      song: t,
-    })),
-].sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
+/** The written releases and every other song, newest first. Releases without a date come last. */
+export function makeReleases(own: Release[], tracks: Track[]): Release[] {
+  const linked = own.map((r) => ({ ...r, song: tracks.find((t) => t.releaseId === r.id) }));
+  const used = new Set(linked.map((r) => r.song?.id));
+  return [
+    ...linked,
+    ...tracks
+      .filter((t) => !used.has(t.id))
+      .map((t) => ({
+        id: address(t),
+        title: t.title,
+        artist: t.artist,
+        artistIds: t.artistIds,
+        type: 'Single' as const,
+        cover: t.cover,
+        description: t.note,
+        song: t,
+      })),
+  ]
+    .sort((a, b) => dateOf(b).localeCompare(dateOf(a)))
+    .map((r, i) => ({ ...r, tone: i % 4 }));
+}
 
 /** The kind of song, for the filter and the release page */
 export const kindOf = (r: Release) => r.song?.kind ?? 'Original';
-
-export function findRelease(id: string) {
-  return releases.find((r) => r.id.toLowerCase() === id.toLowerCase());
-}

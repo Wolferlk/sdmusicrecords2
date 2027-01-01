@@ -1,8 +1,8 @@
 'use client';
 
 import { useMemo } from 'react';
-import { clock, onAir } from '@/data/tracks';
-import { goLive, pause, usePlayer, useSecond } from '@/lib/player';
+import { clock } from '@/data/tracks';
+import { goLive, pause, useAir, usePlayer } from '@/lib/player';
 import Icon from './Icon';
 
 const BARS = 140;
@@ -35,9 +35,8 @@ function Wave({ id, done }: { id: string; done: number }) {
 
 /** The song on the radio right now. The waveform fills as it plays, in time with the live radio. */
 export default function FooterRadio() {
-  const now = useSecond();
   const on = usePlayer((s) => s.mode === 'live' && (s.status === 'playing' || s.status === 'loading'));
-  const air = now ? onAir(now * 1000) : null;
+  const air = useAir();
   const done = air ? (air.at / air.track.seconds) * 100 : 0;
 
   return (

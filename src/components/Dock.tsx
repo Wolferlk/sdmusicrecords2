@@ -1,21 +1,21 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { clock, onAir } from '@/data/tracks';
+import { clock, type Track } from '@/data/tracks';
 import * as player from '@/lib/player';
 import Icon from './Icon';
 
 /** The player that stays on screen. The video itself has to stay visible: YouTube requires it. */
-export default function Dock() {
+export default function Dock({ songs }: { songs: Track[] }) {
   const video = useRef<HTMLDivElement>(null);
   useEffect(() => player.setMount(video.current), []);
+  useEffect(() => player.setRadio(songs), [songs]);
 
   const s = player.usePlayer((x) => x);
-  const now = player.useSecond();
   const live = s.mode === 'live';
   const going = s.status === 'playing' || s.status === 'loading';
-  const air = onAir(now * 1000);
-  const behind = live && s.status === 'playing' && (air.track.id !== s.track?.id || Math.abs(air.at - s.time) > 8);
+  const air = player.useAir();
+  const behind = live && s.status === 'playing' && air && (air.track.id !== s.track?.id || Math.abs(air.at - s.time) > 8);
 
   return (
     <section className={`dock ${s.status === 'off' ? 'dock-off' : ''}`} aria-label="Music player">

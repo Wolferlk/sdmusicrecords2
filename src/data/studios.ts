@@ -53,7 +53,3 @@ export const studios: Studio[] = [
     email: 'sasiofficial25@gmail.com',
   },
 ];
-
-export function findStudio(id: string) {
-  return studios.find((s) => s.id.toLowerCase() === id.toLowerCase());
-}

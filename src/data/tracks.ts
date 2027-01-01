@@ -84,9 +84,6 @@ export const tracks: Track[] = [
   { id: 'YAsN4fkV0LY', title: 'Saima Cut Wela (Live Cover)', artist: 'We Are Brothers ft. Dulaj Dhaneshwara', artistIds: ['WeAreBrothers'], kind: 'Cover', date: '2025-07-18', seconds: 223.4, cover: art('Saima_Cut_Wela'), note: 'From the Captain’s Ship Museum session. Original song by Sunil Perera and the Gypsies. Mix and mastering by Sasindu Diluranga.', liveCover: true },
 ];
 
-/** The Live cover series, newest first */
-export const liveCovers = tracks.filter((t) => t.liveCover).sort((a, b) => b.date.localeCompare(a.date));
-
 /** Long recordings. They play on request and aren't part of the radio or the releases. */
 export const sets: Track[] = [
   { id: 'MMS3axd4Flg', title: 'Live DJ session', artist: 'Wolfer', artistIds: ['Wolfer'], date: '2023-01-09', seconds: 6146.5 },
@@ -94,14 +91,13 @@ export const sets: Track[] = [
   { id: 'HNgXIeua_LA', title: 'Live at Sunfire Festival 2024', artist: 'Wolfer', artistIds: ['Wolfer'], date: '2024-02-27', seconds: 46.5 },
 ];
 
-const loop = tracks.reduce((sum, t) => sum + t.seconds, 0);
-
 /** What the radio plays at a given moment. It comes from the clock alone, so everyone gets the same answer. */
-export function onAir(now = Date.now()) {
-  let at = (now / 1000) % loop;
+export function onAir(songs: Track[], now = Date.now()) {
+  if (!songs.length) return null;
+  let at = (now / 1000) % songs.reduce((sum, t) => sum + t.seconds, 0);
   let index = 0;
-  while (at >= tracks[index].seconds && index < tracks.length - 1) at -= tracks[index++].seconds;
-  return { track: tracks[index], at, left: tracks[index].seconds - at, next: tracks[(index + 1) % tracks.length] };
+  while (at >= songs[index].seconds && index < songs.length - 1) at -= songs[index++].seconds;
+  return { track: songs[index], at, left: songs[index].seconds - at, next: songs[(index + 1) % songs.length] };
 }
 
 export const clock = (s: number) => {

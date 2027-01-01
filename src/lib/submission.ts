@@ -1,5 +1,5 @@
 import { forms, type FormId } from '@/data/forms';
-import { makeBill, type Bill } from '@/data/pricing';
+import { makeBill, type Bill, type Plan } from '@/data/pricing';
 
 export type Submission = {
   form: FormId;
@@ -13,7 +13,7 @@ type Result = { doc: Submission } | { error: string };
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** Keeps only the known fields, as plain text, and checks each one. */
-export function readSubmission(input: unknown): Result {
+export function readSubmission(input: unknown, plans: Plan[]): Result {
   if (!isObject(input) || typeof input.form !== 'string' || !Object.hasOwn(forms, input.form) || !isObject(input.values))
     return { error: 'This form isn’t recognised.' };
   const form = input.form as FormId;
@@ -39,7 +39,7 @@ export function readSubmission(input: unknown): Result {
     const s = input.session;
     const bill =
       isObject(s) && typeof s.planId === 'string'
-        ? makeBill({
+        ? makeBill(plans, {
             planId: s.planId,
             hours: Number(s.hours),
             addOns: isObject(s.addOns) ? (s.addOns as Record<string, number>) : {},

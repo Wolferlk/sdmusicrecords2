@@ -1,7 +1,8 @@
-import { site } from '@/data/site';
+import { getContent } from '@/lib/content';
 import MailForm from './MailForm';
 
-export default function Contact() {
+export default async function Contact() {
+  const { site } = await getContent();
   return (
     <section id="contact" className="band silver">
       <div className="wrap split">
@@ -31,7 +32,7 @@ export default function Contact() {
             </div>
           </dl>
         </div>
-        <MailForm form="contact" />
+        <MailForm form="contact" mailTo={site.formsTo} />
       </div>
     </section>
   );

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { site } from '@/data/site';
+import { getContent } from '@/lib/content';
 import FooterRadio from './FooterRadio';
 
 const columns = [
@@ -35,9 +35,10 @@ const columns = [
 
 /** +94778231121 → +94 77 823 1121 */
 const spaced = (n: string) => n.replace(/^(\+94)(\d{2})(\d{3})(\d{4})$/, '$1 $2 $3 $4');
-const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([site.name, ...site.address].join(', '))}`;
 
-export default function Footer() {
+export default async function Footer() {
+  const { site } = await getContent();
+  const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([site.name, ...site.address].join(', '))}`;
   return (
     <footer className="footer">
       <div className="wrap">

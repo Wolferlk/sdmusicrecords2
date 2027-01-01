@@ -110,7 +110,7 @@ const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
 const clamp = (n: unknown, min: number, max: number) => Math.min(max, Math.max(min, Math.trunc(Number(n)) || 0));
 
 /** Used by the page and by the server, so a saved booking always has our own prices. */
-export function makeBill({ planId, hours, addOns }: Session): Bill | null {
+export function makeBill(plans: Plan[], { planId, hours, addOns }: Session): Bill | null {
   const plan = plans.find((p) => p.id === planId);
   if (!plan) return null;
   const h = clamp(hours, 1, 24);

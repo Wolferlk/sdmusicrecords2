@@ -2,20 +2,27 @@
 
 import { useState, type FormEvent } from 'react';
 import { forms, type FormId } from '@/data/forms';
-import { lkr, makeBill, type Session } from '@/data/pricing';
-import { site } from '@/data/site';
+import { lkr, type Bill, type Session } from '@/data/pricing';
 
 const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
 const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
 const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
+type Props = {
+  form: FormId;
+  /** Where the email copy goes */
+  mailTo: string;
+  /** For a booking: what was picked, and what it costs */
+  session?: Session;
+  bill?: Bill;
+};
 type State = { is: 'idle' | 'sending' | 'sent' } | { is: 'failed'; why: string; mailto?: string };
 
 /**
  * Saves to the database through /api/forms. When the EmailJS keys are set it also emails a copy.
  * If saving fails, the visitor gets a link that opens the same message in their own email app.
  */
-export default function MailForm({ form: id, session }: { form: FormId; session?: Session }) {
+export default function MailForm({ form: id, mailTo, session, bill }: Props) {
   const [state, setState] = useState<State>({ is: 'idle' });
   const { subject, button, fields } = forms[id];
 
@@ -26,7 +33,6 @@ export default function MailForm({ form: id, session }: { form: FormId; session?
     const get = (name: string) => String(data.get(name) ?? '').trim();
     const values = Object.fromEntries(fields.map((f) => [f.name, get(f.name)]));
 
-    const bill = session && makeBill(session);
     const message = [
       bill && [...bill.lines.map((l) => `${l.label}: ${lkr(l.amount)}`), `Estimated total: ${lkr(bill.total)}`].join('\n'),
       fields
@@ -37,7 +43,7 @@ export default function MailForm({ form: id, session }: { form: FormId; session?
       .filter(Boolean)
       .join('\n\n');
     const title = bill ? `${subject}: ${bill.plan}` : subject;
-    const mailto = `mailto:${site.formsTo}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(message.replace(/\r?\n/g, '\r\n'))}`;
+    const mailto = `mailto:${mailTo}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(message.replace(/\r?\n/g, '\r\n'))}`;
 
     setState({ is: 'sending' });
     try {
@@ -62,7 +68,7 @@ export default function MailForm({ form: id, session }: { form: FormId; session?
       // The message is already saved, so a failed email copy isn't the visitor's problem.
       import('@emailjs/browser')
         .then(({ default: emailjs }) =>
-          emailjs.send(service, template, { ...values, to_email: site.formsTo, subject: title, message }, { publicKey }),
+          emailjs.send(service, template, { ...values, to_email: mailTo, subject: title, message }, { publicKey }),
         )
         .catch(() => console.warn('The email copy was not sent.'));
     }

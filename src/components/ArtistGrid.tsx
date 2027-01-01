@@ -3,14 +3,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, type CSSProperties } from 'react';
-import { artists } from '@/data/artists';
+import type { Artist } from '@/data/artists';
 
-const genres = [...new Set(artists.flatMap((a) => a.genres))];
-
-// The last tile fills whatever is left of the final row (3 columns wide, 2 on phones).
-const fill = { '--wide': 3 - (artists.length % 3), '--narrow': 2 - (artists.length % 2) } as CSSProperties;
-
-export default function ArtistGrid() {
+export default function ArtistGrid({ artists }: { artists: Artist[] }) {
+  const genres = [...new Set(artists.flatMap((a) => a.genres))];
+  // The last tile fills whatever is left of the final row (3 columns wide, 2 on phones).
+  const fill = { '--wide': 3 - (artists.length % 3), '--narrow': 2 - (artists.length % 2) } as CSSProperties;
   const [genre, setGenre] = useState('All');
   const shown = genre === 'All' ? artists : artists.filter((a) => a.genres.includes(genre));
   return (

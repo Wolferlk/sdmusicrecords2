@@ -14,9 +14,28 @@ Open http://localhost:3000.
 `npm run build` makes the production version and `npm run start` serves it.
 `npm run typecheck` and `npm run lint` check the code.
 
-## Change the content
+## Admin panel
 
-All text and prices live in `src/data`. The pages update themselves.
+Sign in at `/admin` to change songs, artists, albums, live sets, prices, studios, the earning guide and the site details,
+and to read the messages from the forms. Edits show on the website at once, and every edit can be undone under History.
+
+To make an account, run this and type a temporary password. It has to be changed at the first sign-in.
+
+```
+node --env-file=.env.local scripts/create-admin.mjs someone@example.com
+```
+
+Add `--reset` if someone forgets their password.
+
+Each part of the content starts as the list in `src/data`. The first edit of a part in the panel saves that whole part in
+the database, and from then on the site no longer reads that part's file. `src/lib/content.ts` does this. The collections
+are `content`, `content_history`, `pictures`, `admins` and `admin_sessions`.
+
+To add a field to a form, add it to `src/lib/admin/schema.ts` and to the type in `src/data`.
+
+## Change the content in the code
+
+This only works for parts that haven't been edited in the admin panel yet.
 
 | File | What it holds |
 |---|---|
@@ -72,12 +91,12 @@ API, so uploads and recordings never reach the server. The editor keeps the last
 Every form is saved in MongoDB, in the `submissions` collection. Copy `.env.example` to `.env.local`, fill in
 `MONGODB_URI` and `MONGODB_DB`, then restart. Never commit `.env.local`.
 
-To read them, open the cluster in MongoDB Atlas and choose Browse Collections. If the database can't be reached, the
+Read them under Messages in the admin panel. If the database can't be reached, the
 visitor is offered an email with the message filled in.
 
 To also get each form by email, create an [EmailJS](https://dashboard.emailjs.com) service and a template that uses
-`{{to_email}}`, `{{subject}}` and `{{message}}`, and fill in its three keys. Messages go to `formsTo` in
-`src/data/site.ts`.
+`{{to_email}}`, `{{subject}}` and `{{message}}`, and fill in its three keys. Messages go to the address under
+Site details in the admin panel.
 
 ## Put it online
 

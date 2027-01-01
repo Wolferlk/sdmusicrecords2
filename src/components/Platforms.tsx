@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { platforms } from '@/data/platforms';
+import type { Platform } from '@/data/platforms';
 
-export default function Platforms() {
+export default function Platforms({ platforms }: { platforms: Platform[] }) {
   const [id, setId] = useState(platforms[0].id);
   const p = platforms.find((x) => x.id === id)!;
   return (
@@ -25,7 +25,7 @@ export default function Platforms() {
           <p className="lead">{p.intro}</p>
           <h2>Ways to earn</h2>
           <dl className="ways">
-            {p.ways.map(([title, detail]) => (
+            {p.ways.map(({ title, detail }) => (
               <div key={title}>
                 <dt>{title}</dt>
                 <dd>{detail}</dd>

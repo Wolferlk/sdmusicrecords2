@@ -1,3 +1,4 @@
+import { getContent } from '@/lib/content';
 import { getDb } from '@/lib/db';
 import { readSubmission } from '@/lib/submission';
 
@@ -31,7 +32,9 @@ export async function POST(req: Request) {
   // People can't see this field. Bots fill it in, so pretend it worked and save nothing.
   if (input?.website) return Response.json({ ok: true });
 
-  const result = readSubmission(input);
+  const plans = input?.form === 'booking' ? await getContent().then((c) => c.plans, () => null) : [];
+  if (!plans) return fail(503, 'That didn’t send.');
+  const result = readSubmission(input, plans);
   if ('error' in result) return fail(400, result.error);
 
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() || 'local';

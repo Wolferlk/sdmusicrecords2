@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { releases, type Release } from '@/data/releases';
+import type { Release } from '@/data/releases';
 import type { Track } from '@/data/tracks';
 import ListenButton from './ListenButton';
 
@@ -12,7 +12,7 @@ export function Cover({ release, sizes }: { release: Release; sizes: string }) {
       <Image className="cover" src={release.cover} alt={`${release.title} cover art`} width={1000} height={1000} sizes={sizes} />
     );
   }
-  const tone = tones[releases.indexOf(release) % tones.length];
+  const tone = tones[release.tone ?? 0];
   return (
     <div className={`cover cover-type ${tone}`} role="img" aria-label={`${release.title} cover`}>
       <span aria-hidden="true">{release.title}</span>

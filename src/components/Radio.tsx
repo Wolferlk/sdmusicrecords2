@@ -1,17 +1,16 @@
 'use client';
 
 import Image from 'next/image';
-import { clock, onAir } from '@/data/tracks';
-import { goLive, pause, usePlayer, useSecond } from '@/lib/player';
+import { clock } from '@/data/tracks';
+import { goLive, pause, useAir, usePlayer } from '@/lib/player';
 import Icon from './Icon';
 
 /** What is on the radio right now, with a button to join in. */
 export default function Radio() {
-  const now = useSecond();
   const mode = usePlayer((s) => s.mode);
   const status = usePlayer((s) => s.status);
   const on = mode === 'live' && (status === 'playing' || status === 'loading');
-  const air = now ? onAir(now * 1000) : null;
+  const air = useAir();
 
   return (
     <div className="radio">

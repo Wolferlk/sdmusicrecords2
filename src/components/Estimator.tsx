@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { lkr, makeBill, plans } from '@/data/pricing';
+import { lkr, makeBill, type Plan } from '@/data/pricing';
 import MailForm from './MailForm';
 
 function Stepper({
@@ -30,14 +30,14 @@ function Stepper({
   );
 }
 
-export default function Estimator() {
-  const [planId, setPlanId] = useState('original');
+export default function Estimator({ plans, mailTo }: { plans: Plan[]; mailTo: string }) {
+  const [planId, setPlanId] = useState((plans.find((p) => p.id === 'original') ?? plans[0]).id);
   const [hours, setHours] = useState(1);
   const [qty, setQty] = useState<Record<string, number>>({});
 
   const plan = plans.find((p) => p.id === planId)!;
   const session = { planId, hours, addOns: qty };
-  const bill = makeBill(session)!;
+  const bill = makeBill(plans, session)!;
 
   return (
     <>
@@ -155,7 +155,7 @@ export default function Estimator() {
               </div>
             </dl>
           </div>
-          <MailForm form="booking" session={session} />
+          <MailForm form="booking" session={session} bill={bill} mailTo={mailTo} />
         </div>
       </section>
     </>

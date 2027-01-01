@@ -1,23 +1,25 @@
 'use client';
 
 import { useState } from 'react';
-import { artists } from '@/data/artists';
-import { kindOf, releases, type Release } from '@/data/releases';
+import type { Artist } from '@/data/artists';
+import { kindOf, type Release } from '@/data/releases';
 import Sleeve from './Sleeve';
 
 const kinds = ['All', 'Original', 'Cover', 'Remix'] as const;
 const labels = { All: 'All songs', Original: 'Originals', Cover: 'Covers', Remix: 'Remixes' };
 
 const by = (who: string) => (r: Release) => r.artistIds.includes(who) || r.artist === who;
-const roster = artists.filter((a) => releases.some(by(a.id)));
-const guests = [...new Set(releases.filter((r) => !r.artistIds.length).map((r) => r.artist))].sort();
+
+type Props = { releases: Release[]; artists?: Artist[]; artistId?: string; limit?: number };
 
 /** Every release with filters, or one artist's releases when artistId is given. */
-export default function ReleaseGrid({ artistId, limit }: { artistId?: string; limit?: number }) {
+export default function ReleaseGrid({ releases, artists = [], artistId, limit }: Props) {
   const [kind, setKind] = useState<(typeof kinds)[number]>('All');
   const [who, setWho] = useState(artistId ?? '');
   const [all, setAll] = useState(!limit);
 
+  const roster = artists.filter((a) => releases.some(by(a.id)));
+  const guests = [...new Set(releases.filter((r) => !r.artistIds.length).map((r) => r.artist))].sort();
   const found = releases.filter((r) => (!who || by(who)(r)) && (kind === 'All' || kindOf(r) === kind));
   const shown = all ? found : found.slice(0, limit);
   const songs = found.flatMap((r) => r.song ?? []);

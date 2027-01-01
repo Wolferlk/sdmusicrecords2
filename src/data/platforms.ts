@@ -3,7 +3,7 @@ export type Platform = {
   name: string;
   category: string;
   intro: string;
-  ways: [title: string, detail: string][];
+  ways: { title: string; detail: string }[];
   requirements: string[];
   earning: string;
   earningNote: string;
@@ -17,10 +17,10 @@ export const platforms: Platform[] = [
     intro:
       'Normal text and image posts don’t generate revenue. Only videos, reels and branded content have earning potential.',
     ways: [
-      ['In-stream ads', 'Earn from ads in your videos once you meet the eligibility criteria.'],
-      ['Stars', 'Fans send Stars as virtual gifts on live videos and reels.'],
-      ['Branded content & ads on reels', 'Earn from sponsored posts and reels ads.'],
-      ['Bonus programs (invite-only)', 'Meta offers bonuses for viral posts, reels or new features.'],
+      { title: 'In-stream ads', detail: 'Earn from ads in your videos once you meet the eligibility criteria.' },
+      { title: 'Stars', detail: 'Fans send Stars as virtual gifts on live videos and reels.' },
+      { title: 'Branded content & ads on reels', detail: 'Earn from sponsored posts and reels ads.' },
+      { title: 'Bonus programs (invite-only)', detail: 'Meta offers bonuses for viral posts, reels or new features.' },
     ],
     requirements: [
       '10,000 followers',
@@ -37,11 +37,11 @@ export const platforms: Platform[] = [
     category: 'Video streaming',
     intro: 'YouTube pays when your videos get views and your channel meets its eligibility criteria.',
     ways: [
-      ['Partner Program', 'Meet the YPP requirements to earn from ads.'],
-      ['Shorts', 'Earn through Shorts ad revenue sharing.'],
-      ['Super Chat, Stickers & Thanks', 'Viewers can pay you during live streams.'],
-      ['Channel memberships', 'Offer exclusive content for a monthly fee.'],
-      ['Brand deals & affiliates', 'Partner with brands for sponsorships.'],
+      { title: 'Partner Program', detail: 'Meet the YPP requirements to earn from ads.' },
+      { title: 'Shorts', detail: 'Earn through Shorts ad revenue sharing.' },
+      { title: 'Super Chat, Stickers & Thanks', detail: 'Viewers can pay you during live streams.' },
+      { title: 'Channel memberships', detail: 'Offer exclusive content for a monthly fee.' },
+      { title: 'Brand deals & affiliates', detail: 'Partner with brands for sponsorships.' },
     ],
     requirements: [
       '500 subscribers',
@@ -58,11 +58,11 @@ export const platforms: Platform[] = [
     category: 'Social media',
     intro: 'Instagram offers several ways to earn, depending on the type of content you post.',
     ways: [
-      ['Reels bonuses (invite-only)', 'Get paid based on Reels views and performance.'],
-      ['Ads revenue sharing', 'Earn from long-form videos and reels.'],
-      ['Subscriptions', 'Offer exclusive content to paying subscribers.'],
-      ['Sponsorships & affiliates', 'Get paid for sponsored posts.'],
-      ['Badges', 'Viewers can send Badges during live streams.'],
+      { title: 'Reels bonuses (invite-only)', detail: 'Get paid based on Reels views and performance.' },
+      { title: 'Ads revenue sharing', detail: 'Earn from long-form videos and reels.' },
+      { title: 'Subscriptions', detail: 'Offer exclusive content to paying subscribers.' },
+      { title: 'Sponsorships & affiliates', detail: 'Get paid for sponsored posts.' },
+      { title: 'Badges', detail: 'Viewers can send Badges during live streams.' },
     ],
     requirements: ['10,000+ followers', 'High engagement & watch time', 'Must be 18+', 'Live in an eligible country'],
     earning: '$50 – $500 per post',
@@ -74,11 +74,11 @@ export const platforms: Platform[] = [
     category: 'Music streaming',
     intro: 'Spotify pays artists for their music, and payouts depend on streams.',
     ways: [
-      ['Royalties', 'Around $0.003 – $0.005 per stream.'],
-      ['Fan support', 'Listeners can send direct tips.'],
-      ['Artist subscriptions', 'Paid artist subscriptions are in testing.'],
-      ['Sponsorships & brand deals', 'Partner with brands for promotions.'],
-      ['Live shows & merch', 'Promote shows and sell merchandise via Spotify.'],
+      { title: 'Royalties', detail: 'Around $0.003 – $0.005 per stream.' },
+      { title: 'Fan support', detail: 'Listeners can send direct tips.' },
+      { title: 'Artist subscriptions', detail: 'Paid artist subscriptions are in testing.' },
+      { title: 'Sponsorships & brand deals', detail: 'Partner with brands for promotions.' },
+      { title: 'Live shows & merch', detail: 'Promote shows and sell merchandise via Spotify.' },
     ],
     requirements: [
       'Upload music through a Spotify-approved distributor',

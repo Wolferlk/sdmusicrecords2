@@ -40,6 +40,7 @@ export type PlayerState = {
 const initial: PlayerState = { track: null, mode: 'queue', status: 'off', time: 0, duration: 0, volume: 80, muted: false };
 let state = initial;
 let list: Track[] = [];
+let radio: Track[] = [];
 let yt: YTPlayer | null = null;
 let ready = false;
 let mount: HTMLElement | null = null;
@@ -69,6 +70,11 @@ export function usePlayer<T>(pick: (s: PlayerState) => T): T {
   );
 }
 export const getPlayer = () => state;
+/** The songs the live radio plays */
+export const setRadio = (songs: Track[]) => {
+  radio = songs;
+  subs.forEach((f) => f());
+};
 export const setMount = (el: HTMLElement | null) => {
   mount = el;
 };
@@ -156,7 +162,8 @@ function ended() {
     else set({ status: 'paused', time: 0 });
     return;
   }
-  const air = onAir();
+  const air = onAir(radio);
+  if (!air) return close();
   if (air.track.id === state.track?.id) load(air.next, 0);
   else load(air.track, air.at);
 }
@@ -171,7 +178,8 @@ export function play(track: Track, from: Track[] = [track]) {
 
 /** Join the radio at the moment everyone else is hearing. */
 export function goLive() {
-  const air = onAir();
+  const air = onAir(radio);
+  if (!air) return;
   set({ mode: 'live' });
   load(air.track, air.at);
 }
@@ -231,8 +239,8 @@ if (typeof window !== 'undefined') {
     }
     // Move on with the radio. The small margins stop it jumping back around a song change.
     if (state.mode === 'live' && (state.status === 'playing' || state.status === 'error')) {
-      const air = onAir();
-      if (air.track.id !== state.track?.id && air.at > 3 && air.left > 6) load(air.track, air.at);
+      const air = onAir(radio);
+      if (air && air.track.id !== state.track?.id && air.at > 3 && air.left > 6) load(air.track, air.at);
     }
   }, 500);
 }
@@ -248,3 +256,15 @@ export const useSecond = () =>
     () => Math.floor(Date.now() / 1000),
     () => 0,
   );
+
+const noSongs: Track[] = [];
+/** What is on the radio this second, or null until the page has started. */
+export function useAir() {
+  const now = useSecond();
+  const songs = useSyncExternalStore(
+    subscribe,
+    () => radio,
+    () => noSongs,
+  );
+  return now ? onAir(songs, now * 1000) : null;
+}

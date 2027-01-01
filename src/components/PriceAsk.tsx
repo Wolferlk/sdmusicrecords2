@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { site } from '@/data/site';
 
 type Item = { id: string; name: string; per?: string };
 
@@ -9,7 +8,7 @@ type Item = { id: string; name: string; per?: string };
  * The package list with its prices blurred. Pressing one shows our WhatsApp numbers.
  * The blurred figure is a stand-in: the real price is never sent to this list.
  */
-export default function PriceAsk({ items }: { items: Item[] }) {
+export default function PriceAsk({ items, numbers }: { items: Item[]; numbers: string[] }) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <ul className="price-list">
@@ -33,7 +32,7 @@ export default function PriceAsk({ items }: { items: Item[] }) {
             </button>
             <p id={`ask-${id}`} className="price-numbers" hidden={!on}>
               WhatsApp us for the price:
-              {site.whatsapp.map((n) => (
+              {numbers.map((n) => (
                 <a key={n} href={`https://wa.me/${n.replace(/\D/g, '')}?text=${text}`} target="_blank" rel="noopener noreferrer">
                   {n}
                 </a>

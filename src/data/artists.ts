@@ -137,7 +137,7 @@ export const artists: Artist[] = [
 ];
 
 /** Also matches old links such as /artists/Dahami%20Dananjana. */
-export function findArtist(id: string) {
+export function findArtist(artists: Artist[], id: string) {
   const key = id.replace(/%20|\s/g, '').toLowerCase();
   return artists.find((a) => a.id.toLowerCase() === key);
 }
