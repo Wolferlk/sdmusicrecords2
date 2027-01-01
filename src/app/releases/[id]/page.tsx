@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import ListenButton from '@/components/ListenButton';
 import Sleeve, { Cover } from '@/components/Sleeve';
+import SpotifyRecord from '@/components/SpotifyRecord';
 import { artists } from '@/data/artists';
-import { findRelease, releases } from '@/data/releases';
+import { findRelease, kindOf, releases, type Release } from '@/data/releases';
+import { clock } from '@/data/tracks';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -24,7 +27,13 @@ export default async function ReleasePage({ params }: Props) {
   if (!release) notFound();
 
   const credits = artists.filter((a) => release.artistIds.includes(a.id));
-  const others = releases.filter((r) => r.id !== release.id).slice(0, 4);
+  const { song } = release;
+  // Songs by the same people first, then the newest
+  const shared = (r: Release) => Number(r.artist === release.artist || r.artistIds.some((id) => release.artistIds.includes(id)));
+  const others = releases
+    .filter((r) => r.id !== release.id)
+    .sort((a, b) => shared(b) - shared(a))
+    .slice(0, 4);
   const q = encodeURIComponent(`${release.title} ${release.artist}`);
 
   return (
@@ -38,25 +47,48 @@ export default async function ReleasePage({ params }: Props) {
           <div>
             <h1>{release.title}</h1>
             <p className="record-artist">{release.artist}</p>
+            {song && (
+              <p className="record-facts">
+                <span>{kindOf(release)}</span>
+                <span>{song.date.slice(0, 4)}</span>
+                {!release.tracks && <span>{clock(song.seconds)}</span>}
+              </p>
+            )}
+            {release.type === 'Album' && (
+              <p className="record-facts">
+                <span>Album</span>
+                {release.date && <span>{release.date.slice(0, 4)}</span>}
+                {release.tracks && <span>{release.tracks.length} songs</span>}
+              </p>
+            )}
             {release.description && <p>{release.description}</p>}
             <div className="actions">
-              <a className="btn btn-light" href={`https://open.spotify.com/search/${q}`} target="_blank" rel="noreferrer">
-                Find on Spotify
-              </a>
+              {song && <ListenButton track={song} />}
               <a
-                className="btn btn-line"
-                href={`https://www.youtube.com/results?search_query=${q}`}
+                className={song ? 'btn btn-line' : 'btn btn-light'}
+                href={`https://open.spotify.com/${release.spotifyPlaylist ? `playlist/${release.spotifyPlaylist}` : `search/${q}`}`}
                 target="_blank"
                 rel="noreferrer"
               >
-                Find on YouTube
+                {release.spotifyPlaylist ? 'Listen on Spotify' : 'Find on Spotify'}
+              </a>
+              <a
+                className="btn btn-line"
+                href={song ? `https://www.youtube.com/watch?v=${song.id}` : `https://www.youtube.com/results?search_query=${q}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {song ? 'Watch on YouTube' : 'Find on YouTube'}
               </a>
             </div>
             {release.tracks && (
               <ol className="tracks">
                 {release.tracks.map((t) => (
                   <li key={t.title}>
-                    <span>{t.title}</span>
+                    <span>
+                      {t.releaseId ? <Link href={`/releases/${t.releaseId}`}>{t.title}</Link> : t.title}
+                      {t.artist && <small>{t.artist}</small>}
+                    </span>
                     <time>{t.duration}</time>
                   </li>
                 ))}
@@ -76,6 +108,13 @@ export default async function ReleasePage({ params }: Props) {
           </div>
         </div>
       </section>
+      {release.spotifyPlaylist && release.cover && (
+        <section className="band ink">
+          <div className="wrap spots one">
+            <SpotifyRecord kind="playlist" artist={{ name: release.title, image: release.cover, spotifyId: release.spotifyPlaylist }} />
+          </div>
+        </section>
+      )}
       <section className="band silver">
         <div className="wrap">
           <div className="band-head">

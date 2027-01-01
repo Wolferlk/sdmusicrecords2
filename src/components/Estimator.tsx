@@ -1,10 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { lkr, plans, type AddOn } from '@/data/pricing';
+import { lkr, makeBill, plans } from '@/data/pricing';
 import MailForm from './MailForm';
-
-const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
 
 function Stepper({
   label,
@@ -38,19 +36,8 @@ export default function Estimator() {
   const [qty, setQty] = useState<Record<string, number>>({});
 
   const plan = plans.find((p) => p.id === planId)!;
-  const addLabel = (a: AddOn) => (a.unit ? `${a.label}, ${count(qty[a.id], a.unit)}` : a.label);
-  const bill = [
-    {
-      id: 'base',
-      label: plan.per ? `${plan.name}, ${count(hours, plan.per)}` : plan.name,
-      amount: plan.per ? plan.price * hours : plan.price,
-    },
-    ...plan.addOns
-      .filter((a) => qty[a.id])
-      .map((a) => ({ id: a.id, label: addLabel(a), amount: a.price * qty[a.id] })),
-  ];
-  const total = bill.reduce((sum, b) => sum + b.amount, 0);
-  const summary = [...bill.map((b) => `${b.label}: ${lkr(b.amount)}`), `Estimated total: ${lkr(total)}`].join('\n');
+  const session = { planId, hours, addOns: qty };
+  const bill = makeBill(session)!;
 
   return (
     <>
@@ -132,7 +119,7 @@ export default function Estimator() {
             ))}
             <div className="total" aria-live="polite">
               <span>Estimated total</span>
-              <strong>{lkr(total)}</strong>
+              <strong>{lkr(bill.total)}</strong>
             </div>
             {(plan.advance || plan.notes.length > 0) && (
               <ul className="terms">
@@ -156,7 +143,7 @@ export default function Estimator() {
             <h2 className="display">Book it</h2>
             <p className="lead">Your request goes to the studio with this package.</p>
             <dl className="bill">
-              {bill.map((b) => (
+              {bill.lines.map((b) => (
                 <div key={b.id}>
                   <dt>{b.label}</dt>
                   <dd>{lkr(b.amount)}</dd>
@@ -164,23 +151,11 @@ export default function Estimator() {
               ))}
               <div>
                 <dt>Estimated total</dt>
-                <dd>{lkr(total)}</dd>
+                <dd>{lkr(bill.total)}</dd>
               </div>
             </dl>
           </div>
-          <MailForm
-            id="book"
-            subject={`Studio booking: ${plan.name}`}
-            extra={summary}
-            button="Send booking request"
-            fields={[
-              { name: 'from_name', label: 'Name', half: true, autoComplete: 'name' },
-              { name: 'phone', label: 'Phone', type: 'tel', half: true, autoComplete: 'tel' },
-              { name: 'from_email', label: 'Email', type: 'email', autoComplete: 'email' },
-              { name: 'preferred_date', label: 'Preferred dates', hint: 'For example, any weekend in March' },
-              { name: 'notes', label: 'About the song or video', type: 'textarea', optional: true },
-            ]}
-          />
+          <MailForm form="booking" session={session} />
         </div>
       </section>
     </>

@@ -22,7 +22,7 @@ export default async function StudioPage({ params }: Props) {
   return (
     <>
       <section className="studio-hero">
-        <Mixer seed={studios.indexOf(studio) + 2} />
+        <Mixer seed={studios.indexOf(studio) + 2} playable />
         <div className="wrap">
           <h1 className="display big">{studio.name}</h1>
           <p className="lead">{studio.services.join(', ')}</p>

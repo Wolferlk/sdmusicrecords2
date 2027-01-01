@@ -31,16 +31,7 @@ export default function Contact() {
             </div>
           </dl>
         </div>
-        <MailForm
-          id="contact"
-          subject="Message from the website"
-          button="Send message"
-          fields={[
-            { name: 'from_name', label: 'Your name', half: true, autoComplete: 'name' },
-            { name: 'from_email', label: 'Your email', type: 'email', half: true, autoComplete: 'email' },
-            { name: 'text', label: 'Your message', type: 'textarea' },
-          ]}
-        />
+        <MailForm form="contact" />
       </div>
     </section>
   );

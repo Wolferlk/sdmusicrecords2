@@ -1,13 +1,21 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import Contact from '@/components/Contact';
+import ListenButton from '@/components/ListenButton';
 import Mixer from '@/components/Mixer';
+import PriceAsk from '@/components/PriceAsk';
+import Radio from '@/components/Radio';
 import Sleeve from '@/components/Sleeve';
+import SpotifyRecord from '@/components/SpotifyRecord';
+import TrackList from '@/components/TrackList';
 import Turntable from '@/components/Turntable';
 import { artists } from '@/data/artists';
-import { lkr, plans } from '@/data/pricing';
-import { releases } from '@/data/releases';
+import { plans } from '@/data/pricing';
+import { findRelease, releases } from '@/data/releases';
 import { site } from '@/data/site';
+import { liveCovers } from '@/data/tracks';
+
+const album = findRelease('Shades_of_Romance');
 
 export default function Home() {
   return (
@@ -18,11 +26,9 @@ export default function Home() {
           <h1>{site.tagline}</h1>
           <p>{site.description}</p>
           <div className="actions">
-            <Link href="/artists" className="btn btn-light">
+            <ListenButton />
+            <Link href="/artists" className="btn btn-line">
               Discover our artists
-            </Link>
-            <Link href="/submit-demo" className="btn btn-line">
-              Submit your demo
             </Link>
           </div>
         </div>
@@ -46,38 +52,75 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="band red">
+        <div className="wrap">
+          <div className="band-head">
+            <h2 className="display">Listen live</h2>
+            <Link href="/listen">All songs and sets</Link>
+          </div>
+          <Radio />
+        </div>
+      </section>
+
+      <section className="band ink">
+        <div className="wrap">
+          <h2 className="display">On Spotify</h2>
+          <div className="spots">
+            {artists
+              .filter((a) => a.spotifyId)
+              .map((a) => (
+                <SpotifyRecord key={a.id} artist={a} />
+              ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="band deep">
+        <div className="wrap">
+          <div className="band-head">
+            <h2 className="display">Live cover series</h2>
+            <Link href="/artists/WeAreBrothers">More from We Are Brothers</Link>
+          </div>
+          <TrackList tracks={liveCovers} large />
+        </div>
+      </section>
+
       <section className="band silver">
         <div className="wrap">
           <div className="band-head">
             <h2 className="display">Latest releases</h2>
-            <Link href="/releases">Browse releases</Link>
+            <Link href="/releases">See all {releases.length}</Link>
           </div>
           <div className="sleeves rise">
-            {releases.map((r) => (
+            {releases.slice(0, 8).map((r) => (
               <Sleeve key={r.id} release={r} />
             ))}
           </div>
         </div>
       </section>
 
+      {album?.cover && (
+        <section className="band red">
+          <div className="wrap">
+            <div className="band-head">
+              <h2 className="display">The Wolfer album</h2>
+              <Link href={`/releases/${album.id}`}>See all {album.tracks?.length} songs</Link>
+            </div>
+            <div className="spots one album">
+              <SpotifyRecord kind="playlist" artist={{ name: album.title, image: album.cover, spotifyId: album.spotifyPlaylist }} />
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="studio-band">
         <div className="studio-art">
-          <Mixer seed={3} />
+          <Mixer seed={3} playable />
         </div>
         <div className="studio-copy">
           <h2 className="display">Record with us</h2>
           <p className="lead">Professional recording solutions for every budget.</p>
-          <ul className="price-list">
-            {plans.map((p) => (
-              <li key={p.id}>
-                <span>{p.name}</span>
-                <b>
-                  {lkr(p.price)}
-                  {p.per && <small> per {p.per}</small>}
-                </b>
-              </li>
-            ))}
-          </ul>
+          <PriceAsk items={plans.map(({ id, name, per }) => ({ id, name, per }))} />
           <div className="actions">
             <Link href="/studio-pricing" className="btn btn-red">
               Build your session

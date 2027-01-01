@@ -1,69 +1,70 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { forms, type FormId } from '@/data/forms';
+import { lkr, makeBill, type Session } from '@/data/pricing';
 import { site } from '@/data/site';
-
-export type Field = {
-  name: string;
-  label: string;
-  type?: 'text' | 'email' | 'tel' | 'url' | 'textarea';
-  hint?: string;
-  optional?: boolean;
-  half?: boolean;
-  autoComplete?: string;
-};
 
 const service = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
 const template = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
 const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
 
+type State = { is: 'idle' | 'sending' | 'sent' } | { is: 'failed'; why: string; mailto?: string };
+
 /**
- * Sends through EmailJS when its keys are set (see .env.example).
- * Without them it opens the visitor's own email app with everything filled in.
+ * Saves to the database through /api/forms. When the EmailJS keys are set it also emails a copy.
+ * If saving fails, the visitor gets a link that opens the same message in their own email app.
  */
-export default function MailForm({
-  id,
-  subject,
-  fields,
-  button,
-  extra,
-}: {
-  id: string;
-  subject: string;
-  fields: Field[];
-  button: string;
-  /** Added to the top of the message, e.g. the chosen package. */
-  extra?: string;
-}) {
-  const [state, setState] = useState<'idle' | 'sending' | 'sent' | 'opened' | 'failed'>('idle');
+export default function MailForm({ form: id, session }: { form: FormId; session?: Session }) {
+  const [state, setState] = useState<State>({ is: 'idle' });
+  const { subject, button, fields } = forms[id];
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    const values = Object.fromEntries(fields.map((f) => [f.name, String(data.get(f.name) ?? '').trim()]));
-    const lines = fields.filter((f) => values[f.name]).map((f) => `${f.label}: ${values[f.name]}`);
-    const body = [extra, lines.join('\n')].filter(Boolean).join('\n\n');
+    const el = e.currentTarget;
+    const data = new FormData(el);
+    const get = (name: string) => String(data.get(name) ?? '').trim();
+    const values = Object.fromEntries(fields.map((f) => [f.name, get(f.name)]));
 
-    if (!service || !template || !publicKey) {
-      const text = encodeURIComponent(body.replace(/\r?\n/g, '\r\n'));
-      window.location.href = `mailto:${site.formsTo}?subject=${encodeURIComponent(subject)}&body=${text}`;
-      setState('opened');
+    const bill = session && makeBill(session);
+    const message = [
+      bill && [...bill.lines.map((l) => `${l.label}: ${lkr(l.amount)}`), `Estimated total: ${lkr(bill.total)}`].join('\n'),
+      fields
+        .filter((f) => values[f.name])
+        .map((f) => `${f.label}: ${values[f.name]}`)
+        .join('\n'),
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+    const title = bill ? `${subject}: ${bill.plan}` : subject;
+    const mailto = `mailto:${site.formsTo}?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(message.replace(/\r?\n/g, '\r\n'))}`;
+
+    setState({ is: 'sending' });
+    try {
+      const res = await fetch('/api/forms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ form: id, values, session, website: get('website') }),
+      });
+      if (!res.ok) {
+        const { error } = await res.json().catch(() => ({ error: '' }));
+        setState({ is: 'failed', why: error || 'That didn’t send.', mailto: res.status >= 500 ? mailto : undefined });
+        return;
+      }
+    } catch {
+      setState({ is: 'failed', why: 'That didn’t send. Check your connection.', mailto });
       return;
     }
-    setState('sending');
-    try {
-      const { default: emailjs } = await import('@emailjs/browser');
-      await emailjs.send(
-        service,
-        template,
-        { ...values, to_email: site.formsTo, subject, message: body },
-        { publicKey },
-      );
-      setState('sent');
-      form.reset();
-    } catch {
-      setState('failed');
+    setState({ is: 'sent' });
+    el.reset();
+
+    if (service && template && publicKey) {
+      // The message is already saved, so a failed email copy isn't the visitor's problem.
+      import('@emailjs/browser')
+        .then(({ default: emailjs }) =>
+          emailjs.send(service, template, { ...values, to_email: site.formsTo, subject: title, message }, { publicKey }),
+        )
+        .catch(() => console.warn('The email copy was not sent.'));
     }
   }
 
@@ -74,6 +75,7 @@ export default function MailForm({
           id: `${id}-${f.name}`,
           name: f.name,
           required: !f.optional,
+          maxLength: f.type === 'textarea' ? 5000 : 300,
           placeholder: f.hint,
           autoComplete: f.autoComplete,
         };
@@ -87,22 +89,24 @@ export default function MailForm({
           </div>
         );
       })}
+      <div className="trap" aria-hidden="true">
+        <label htmlFor={`${id}-website`}>Leave this empty</label>
+        <input id={`${id}-website`} name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="field">
-        <button className="btn btn-red" disabled={state === 'sending'}>
-          {state === 'sending' ? 'Sending…' : button}
+        <button className="btn btn-red" disabled={state.is === 'sending'}>
+          {state.is === 'sending' ? 'Sending…' : button}
         </button>
         <p className="form-note" role="status">
-          {state === 'idle' && !publicKey && 'This opens your email app with the message ready to send.'}
-          {state === 'opened' && (
+          {state.is === 'sent' && 'Thank you. We have your message.'}
+          {state.is === 'failed' && (
             <>
-              Your email app should now be open. Press send there to finish. Nothing opened? Write to{' '}
-              <a href={`mailto:${site.formsTo}`}>{site.formsTo}</a>.
-            </>
-          )}
-          {state === 'sent' && 'Sent. We’ll get back to you by email.'}
-          {state === 'failed' && (
-            <>
-              That didn’t send. Please try again, or write to <a href={`mailto:${site.formsTo}`}>{site.formsTo}</a>.
+              {state.why}{' '}
+              {state.mailto && (
+                <>
+                  Try again, or <a href={state.mailto}>send it by email</a>.
+                </>
+              )}
             </>
           )}
         </p>

@@ -2,9 +2,12 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import Sleeve from '@/components/Sleeve';
+import ReleaseGrid from '@/components/ReleaseGrid';
+import SpotifyRecord from '@/components/SpotifyRecord';
+import TrackList from '@/components/TrackList';
 import { artists, findArtist } from '@/data/artists';
 import { releases } from '@/data/releases';
+import { sets } from '@/data/tracks';
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -24,18 +27,18 @@ export default async function ArtistPage({ params }: Props) {
   const artist = findArtist((await params).id);
   if (!artist) notFound();
 
-  const music = releases.filter((r) => r.artistIds.includes(artist.id));
   const group = artist.memberOf ? findArtist(artist.memberOf) : undefined;
   const members = artists.filter((a) => a.memberOf === artist.id);
   const next = artists[(artists.indexOf(artist) + 1) % artists.length];
-  const hasStory = Boolean(artist.bio || artist.youtubeEmbed || artist.spotifyEmbed || artist.links);
+  const hasMusic = releases.some((r) => r.artistIds.includes(artist.id));
+  const live = sets.filter((t) => t.artistIds.includes(artist.id));
 
   return (
     <>
       <section className={`profile ${artist.id === 'Wolfer' ? 'profile-cutout' : ''}`}>
         <div className="wrap profile-in">
           <div className="profile-copy">
-            <h1>{artist.name}</h1>
+            <h1 className={artist.name.split(' ').some((word) => word.length > 10) ? 'long' : undefined}>{artist.name}</h1>
             <p className="profile-genres">{artist.genres.join(', ')}</p>
             {group && (
               <p>
@@ -66,30 +69,30 @@ export default async function ArtistPage({ params }: Props) {
         </div>
       </section>
 
-      {hasStory && (
+      {(artist.bio || live.length > 0) && (
         <section className="band ink">
-          <div className="wrap split">
-            <div className="prose">{artist.bio?.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}</div>
-            <div className="embeds">
-              {artist.youtubeEmbed && (
-                <iframe
-                  className="video"
-                  src={artist.youtubeEmbed}
-                  title={`${artist.name} on YouTube`}
-                  loading="lazy"
-                  allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-                />
-              )}
-              {artist.spotifyEmbed && (
-                <iframe
-                  className="spotify"
-                  src={artist.spotifyEmbed}
-                  title={`${artist.name} on Spotify`}
-                  loading="lazy"
-                  allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                />
-              )}
-            </div>
+          <div className={`wrap ${artist.bio && live.length ? 'split' : ''}`}>
+            {artist.bio && (
+              <div className="prose">
+                {artist.bio.map((p) => (
+                  <p key={p.slice(0, 40)}>{p}</p>
+                ))}
+              </div>
+            )}
+            {live.length > 0 && (
+              <div>
+                <h2 className="display">Live sets</h2>
+                <TrackList tracks={live} />
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {artist.spotifyId && (
+        <section className="band deep">
+          <div className="wrap spots one">
+            <SpotifyRecord artist={artist} />
           </div>
         </section>
       )}
@@ -98,15 +101,11 @@ export default async function ArtistPage({ params }: Props) {
         <Image className="wide-photo" src={artist.cover} alt="" width={1600} height={900} sizes="100vw" />
       )}
 
-      {music.length > 0 && (
+      {hasMusic && (
         <section className="band silver">
           <div className="wrap">
             <h2 className="display">Releases</h2>
-            <div className="sleeves">
-              {music.map((r) => (
-                <Sleeve key={r.id} release={r} />
-              ))}
-            </div>
+            <ReleaseGrid key={artist.id} artistId={artist.id} limit={8} />
           </div>
         </section>
       )}

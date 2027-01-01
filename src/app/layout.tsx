@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
+import Dock from '@/components/Dock';
 import Footer from '@/components/Footer';
 import Nav from '@/components/Nav';
 import { site } from '@/data/site';
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main id="main">{children}</main>
         <Footer />
+        <Dock />
       </body>
     </html>
   );

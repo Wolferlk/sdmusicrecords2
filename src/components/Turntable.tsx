@@ -2,8 +2,10 @@
 
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
+import { getPlayer } from '@/lib/player';
 
 const CRUISE = 0.9; // radians per second
+const PLAYING = 3.5; // a real record: 33 turns a minute
 
 /** The record in the hero. Grab it and spin: the sound waves behind it follow its speed. */
 export default function Turntable() {
@@ -17,9 +19,8 @@ export default function Turntable() {
     if (!el || !canvas || !ctx) return;
 
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const cruise = still ? 0 : CRUISE;
     let angle = -0.3;
-    let speed = cruise;
+    let speed = still ? 0 : CRUISE;
     let phase = 0;
     let drag: { a: number; t: number } | null = null;
     let w = 0;
@@ -54,6 +55,7 @@ export default function Turntable() {
       const dt = Math.min((t - last) / 1000, 0.05);
       last = t;
       if (!drag) {
+        const cruise = still ? 0 : getPlayer().status === 'playing' ? PLAYING : CRUISE;
         speed += (cruise - speed) * Math.min(1, dt * 1.1);
         angle += speed * dt;
       } else if (t - drag.t > 80) {

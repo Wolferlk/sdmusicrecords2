@@ -15,25 +15,7 @@ export default function DemoPage() {
           <p className="lead">Let us hear your music and start your journey with SD Music Records.</p>
         </div>
         <div className="card">
-          <MailForm
-            id="demo"
-            subject="Demo submission"
-            button="Submit demo"
-            fields={[
-              { name: 'from_name', label: 'Name', half: true, autoComplete: 'name' },
-              { name: 'from_email', label: 'Email', type: 'email', half: true, autoComplete: 'email' },
-              { name: 'genre', label: 'Genre' },
-              { name: 'demo_link', label: 'Demo link', type: 'url', hint: 'https:// SoundCloud, Dropbox or Google Drive' },
-              { name: 'social_links', label: 'Social media links', hint: 'Instagram, YouTube, SoundCloud', optional: true },
-              {
-                name: 'about',
-                label: 'Message',
-                type: 'textarea',
-                hint: 'Tell us about yourself and your music',
-                optional: true,
-              },
-            ]}
-          />
+          <MailForm form="demo" />
         </div>
       </div>
     </section>

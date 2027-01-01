@@ -15,7 +15,7 @@ export default function Nav() {
     document.body.style.overflow = 'hidden';
     const close = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     // The menu button is hidden on wide screens, so don't leave the page locked there.
-    const wide = window.matchMedia('(min-width: 1001px)');
+    const wide = window.matchMedia('(min-width: 1101px)');
     const onWide = () => wide.matches && setOpen(false);
     window.addEventListener('keydown', close);
     wide.addEventListener('change', onWide);

@@ -8,8 +8,8 @@ export type Artist = {
   /** Leave out until the artist's real biography is ready. */
   bio?: string[];
   links?: { label: string; href: string }[];
-  spotifyEmbed?: string;
-  youtubeEmbed?: string;
+  /** The last part of their Spotify link. Songs from YouTube are in tracks.ts. */
+  spotifyId?: string;
   /** id of the group this artist belongs to */
   memberOf?: string;
 };
@@ -23,6 +23,7 @@ export const artists: Artist[] = [
     genres: ['Drum & Bass'],
     image: img('deneth'),
     cover: img('deneth-cover'),
+    links: [{ label: 'YouTube', href: 'https://www.youtube.com/@DENETH_VIDURANGA' }],
   },
   {
     id: 'Wolfer',
@@ -40,10 +41,10 @@ export const artists: Artist[] = [
       { label: 'Instagram', href: 'https://www.instagram.com/wolfer_sl/' },
       { label: 'Facebook', href: 'https://www.facebook.com/SASINDU.A.DILURANGA' },
       { label: 'YouTube', href: 'https://www.youtube.com/@SASINDUDILURANGA' },
+      { label: 'Spotify', href: 'https://open.spotify.com/artist/1BDgRUInxjvI7BrgASGJUd' },
       { label: 'Website', href: 'https://sasindudiluranga.vercel.app/' },
     ],
-    spotifyEmbed: 'https://open.spotify.com/embed/artist/1BDgRUInxjvI7BrgASGJUd?utm_source=generator',
-    youtubeEmbed: 'https://www.youtube.com/embed/w7dRjYu2iVE?rel=0&start=42',
+    spotifyId: '1BDgRUInxjvI7BrgASGJUd',
   },
   {
     id: 'cothelo',
@@ -75,9 +76,11 @@ export const artists: Artist[] = [
       'The group comprises gifted individuals including Amalsha Sapumal, Oshen Walimuni, Vishen Sanjana, Buwneka Hasaranga, Kavindu Nipun, Yehan Yugantha, Sasindu Diluranga, Pasindu Hashan, Malindu Ishan, and Oshada Vihanga.',
       'In 2023, We Are Brothers reached a significant milestone by signing a contract with SD Music Records. Their harmonious blend of talents has earned them a strong following, and they continue to captivate audiences with their soulful renditions of popular songs.',
     ],
-    links: [{ label: 'Spotify', href: 'https://open.spotify.com/artist/5ajmxFKVTfNM0FZYRPCiko' }],
-    spotifyEmbed: 'https://open.spotify.com/embed/artist/5ajmxFKVTfNM0FZYRPCiko?utm_source=generator&theme=0',
-    youtubeEmbed: 'https://www.youtube.com/embed/0WbwxTb1i8s',
+    links: [
+      { label: 'YouTube', href: 'https://www.youtube.com/@WeAreBrotherssl' },
+      { label: 'Spotify', href: 'https://open.spotify.com/artist/5ajmxFKVTfNM0FZYRPCiko' },
+    ],
+    spotifyId: '5ajmxFKVTfNM0FZYRPCiko',
   },
   {
     id: 'Vishensanajana',
@@ -123,6 +126,7 @@ export const artists: Artist[] = [
     genres: ['Pop', 'Acoustic'],
     image: img('hasiru'),
     cover: img('hasiru-cover'),
+    links: [{ label: 'YouTube', href: 'https://www.youtube.com/@hasiru3441' }],
   },
   {
     id: 'DahamiDananjana',

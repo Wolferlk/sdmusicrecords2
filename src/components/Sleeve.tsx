@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { releases, type Release } from '@/data/releases';
+import type { Track } from '@/data/tracks';
+import ListenButton from './ListenButton';
 
 const tones = ['tone-red', 'tone-silver', 'tone-ink', 'tone-deep'];
 
@@ -19,15 +21,19 @@ export function Cover({ release, sizes }: { release: Release; sizes: string }) {
   );
 }
 
-export default function Sleeve({ release }: { release: Release }) {
+/** The whole card opens the release. The round button plays the song, then the rest of the list. */
+export default function Sleeve({ release, list }: { release: Release; list?: Track[] }) {
   return (
-    <Link href={`/releases/${release.id}`} className="sleeve">
+    <article className="sleeve">
       <div className="sleeve-art">
         <div className="sleeve-disc" />
-        <Cover release={release} sizes="(max-width: 700px) 50vw, 300px" />
+        <Cover release={release} sizes="(max-width: 1000px) 50vw, 300px" />
+        {release.song && <ListenButton dot track={release.song} list={list} />}
       </div>
-      <h3>{release.title}</h3>
+      <h3>
+        <Link href={`/releases/${release.id}`}>{release.title}</Link>
+      </h3>
       <p>{release.artist}</p>
-    </Link>
+    </article>
   );
 }

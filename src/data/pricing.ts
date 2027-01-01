@@ -101,3 +101,29 @@ export const plans: Plan[] = [
 ];
 
 export const lkr = (n: number) => `LKR ${n.toLocaleString('en-US')}`;
+
+/** What the visitor picked: hours for hourly packages, and a count for each add-on. */
+export type Session = { planId: string; hours: number; addOns: Record<string, number> };
+export type Bill = { plan: string; lines: { id: string; label: string; amount: number }[]; total: number };
+
+const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+const clamp = (n: unknown, min: number, max: number) => Math.min(max, Math.max(min, Math.trunc(Number(n)) || 0));
+
+/** Used by the page and by the server, so a saved booking always has our own prices. */
+export function makeBill({ planId, hours, addOns }: Session): Bill | null {
+  const plan = plans.find((p) => p.id === planId);
+  if (!plan) return null;
+  const h = clamp(hours, 1, 24);
+  const lines = [
+    {
+      id: 'base',
+      label: plan.per ? `${plan.name}, ${count(h, plan.per)}` : plan.name,
+      amount: plan.per ? plan.price * h : plan.price,
+    },
+  ];
+  for (const a of plan.addOns) {
+    const n = clamp(addOns[a.id], 0, a.max ?? 1);
+    if (n) lines.push({ id: a.id, label: a.unit ? `${a.label}, ${count(n, a.unit)}` : a.label, amount: a.price * n });
+  }
+  return { plan: plan.name, lines, total: lines.reduce((sum, l) => sum + l.amount, 0) };
+}
