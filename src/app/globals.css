@@ -96,7 +96,7 @@ button { cursor: pointer; }
 .menu a { font-weight: 900; font-style: italic; font-size: clamp(28px, 8.5vw, 44px); letter-spacing: -0.02em; line-height: 1.1; padding-block: 10px; text-decoration: none; }
 
 /* Hero */
-.hero { position: relative; overflow: clip; background: var(--red); min-height: min(100svh, 960px); padding-top: var(--nav); display: flex; align-items: center; }
+.hero { position: relative; overflow: clip; background: var(--red); min-height: min(100svh, 960px); padding-block: calc(var(--nav) + 20px) 104px; display: flex; align-items: center; }
 .waves { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-copy { position: relative; pointer-events: none; }
 .hero-copy > * { max-width: 620px; }
@@ -118,6 +118,75 @@ button { cursor: pointer; }
   background: conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.16) 12%, transparent 17% 56%, rgba(255, 255, 255, 0.12) 61%, transparent 66%);
   mask: radial-gradient(circle, transparent 0 26%, #000 26.3%);
 }
+
+/* New music tools: the strip in the hero, and both tools at work under it.
+   Without motion everything rests in its finished position. */
+.nt-strip { position: absolute; inset: auto 0 0; overflow: clip; background: var(--ink); }
+.nt-strip .wrap { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; min-height: 84px; padding-block: 14px; }
+.nt-strip p { margin-right: auto; font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; }
+.nt-strip a { padding-block: 10px; font-weight: 700; text-decoration-thickness: 2px; text-decoration-color: var(--red); }
+.nt-strip a:hover { text-decoration-color: currentColor; }
+.nt-new { padding: 3px 16px; background: var(--red); font-size: 22px; font-weight: 900; font-style: italic; font-stretch: 125%; transform: skewX(-10deg); }
+.nt-run { position: absolute; top: 0; left: 0; width: 200%; max-width: none; height: 100%; fill: var(--ink-2); }
+
+.nt-cards { display: grid; grid-template-columns: 1.55fr 1fr; gap: 20px; margin-top: clamp(32px, 4vw, 56px); color: var(--white); }
+.nt-card { overflow: clip; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(20px, 2.4vw, 36px); border-radius: 10px; text-decoration: none; }
+.nt-editor { background: var(--ink); }
+.nt-merge { background: var(--deep); }
+.nt-card h3 { margin-top: 28px; font-size: clamp(28px, 2.8vw, 42px); font-weight: 900; font-stretch: 125%; font-style: italic; letter-spacing: -0.025em; line-height: 1.05; }
+.nt-card p { margin-block: 12px 24px; font-size: 18px; max-width: 32em; }
+.nt-card .btn { margin-top: auto; }
+.nt-editor:hover .btn { background: var(--white); color: var(--ink); }
+.nt-merge:hover .btn { background: var(--ink); color: var(--white); }
+.nt-scene { position: relative; display: grid; gap: 8px; width: 100%; height: clamp(210px, 21vw, 300px); }
+.nt-scene i { display: block; position: absolute; }
+.nt-lane { position: relative; background: var(--ink-2); border-radius: 6px; }
+.nt-clip { position: absolute; inset-block: 8%; overflow: clip; border-radius: 5px; background: var(--red); }
+.nt-clip svg { width: 100%; height: 100%; fill: rgba(255, 255, 255, 0.85); }
+.nt-a { left: 0; width: 36%; }
+.nt-b { left: 48%; width: 42%; }
+.nt-beat { left: 12%; width: 62%; background: var(--silver); }
+.nt-beat svg { fill: var(--ink); }
+.nt-voice { left: 18%; width: 74%; background: var(--deep); }
+.nt-rec { left: 6%; top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: #f0353c; }
+.nt-blade { left: 36%; inset-block: -6px; width: 3px; background: var(--white); opacity: 0; }
+/* As wide as the voice clip, so moving it by its own width keeps the line exactly where the recording is */
+.nt-head { left: 18%; top: -8px; bottom: -8px; width: 74%; border-left: 3px solid var(--white); transform: translateX(100%); }
+.nt-head::before { content: ''; position: absolute; top: 0; left: -10px; border: 8.5px solid transparent; border-top: 11px solid var(--white); border-bottom: 0; }
+.nt-one, .nt-two { inset-block: 29%; width: 60%; }
+.nt-one { left: 0; mask: linear-gradient(to left, transparent, #000 33%); }
+.nt-two { right: 0; mask: linear-gradient(to right, transparent, #000 33%); }
+.nt-two { background: var(--silver); }
+.nt-two svg { fill: var(--deep); }
+.nt-seal { inset: 24% 0; border: 3px solid var(--white); border-radius: 9px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .nt-strip { animation: nt-up 0.7s 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .nt-run { animation: nt-run 40s linear infinite; }
+  .on .nt-lane { animation: nt-scene 12s linear infinite; }
+  .on .nt-blade { animation: nt-blade 12s linear infinite; }
+  .on .nt-b { animation: nt-part 12s linear infinite; }
+  .on .nt-beat { animation: nt-drop 12s linear infinite; }
+  .on .nt-voice { animation: nt-voice 12s linear infinite; }
+  .on .nt-rec { animation: nt-rec 12s linear infinite; }
+  .on .nt-head { animation: nt-head 12s linear infinite; }
+  .on .nt-one { animation: nt-one 8s linear infinite; }
+  .on .nt-two { animation: nt-two 8s linear infinite; }
+  .on .nt-seal { animation: nt-seal 8s linear infinite; }
+}
+@keyframes nt-up { from { transform: translateY(100%); } }
+@keyframes nt-run { to { transform: translateX(-50%); } }
+@keyframes nt-scene { 0% { opacity: 0; } 4%, 95% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nt-blade { 0%, 9% { opacity: 1; transform: scaleY(0); animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1); } 14%, 19% { opacity: 1; transform: none; } 23%, 100% { opacity: 0; } }
+/* 12% of the track is 28.57% of this clip's own width */
+@keyframes nt-part { 0%, 17% { transform: translateX(-28.57%); animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); } 25%, 100% { transform: none; } }
+@keyframes nt-drop { 0%, 27% { opacity: 0; transform: translateY(-110%); animation-timing-function: cubic-bezier(0.3, 1.5, 0.5, 1); } 34%, 100% { opacity: 1; transform: none; } }
+@keyframes nt-voice { 0%, 40% { clip-path: inset(0 100% 0 0); } 86%, 100% { clip-path: inset(0); } }
+@keyframes nt-head { 0%, 36% { opacity: 0; transform: none; } 38%, 40% { opacity: 1; transform: none; } 86%, 95% { opacity: 1; transform: translateX(100%); } 100% { opacity: 0; transform: translateX(100%); } }
+@keyframes nt-rec { 0%, 38% { opacity: 0.25; } 40%, 50%, 60%, 70%, 80% { opacity: 1; } 45%, 55%, 65%, 75% { opacity: 0.35; } 86%, 100% { opacity: 0.25; } }
+@keyframes nt-one { 0% { opacity: 0; transform: translateY(-62%); } 5%, 22% { opacity: 1; transform: translateY(-62%); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); } 42%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes nt-two { 0% { opacity: 0; transform: translateY(62%); } 5%, 22% { opacity: 1; transform: translateY(62%); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); } 42%, 94% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes nt-seal { 0%, 44% { opacity: 1; clip-path: inset(0 100% 0 0); } 64%, 94% { opacity: 1; clip-path: inset(0); } 100% { opacity: 0; clip-path: inset(0); } }
 
 /* Artist strips: each opens as you reach it */
 .artists-band { padding-bottom: 0; }
@@ -505,7 +574,12 @@ body:has(.dock:not(.dock-off)) .footer { padding-bottom: 400px; }
   .split, .studio-band, .desk, .platform, .footer-top, .record-in, .studio, .profile-in { grid-template-columns: minmax(0, 1fr); }
   .hero { min-height: 0; flex-direction: column; align-items: stretch; }
   .platter { position: relative; top: auto; right: auto; order: -1; width: min(112vw, 560px); align-self: center; transform: none; margin: -26vw 0 -4vw; flex: none; }
+  .hero { padding-block: var(--nav) 0; }
   .hero-copy { padding-bottom: 48px; }
+  .nt-strip { position: relative; }
+  .nt-strip .wrap { padding-block: 18px; }
+  .nt-strip p { flex: 1 1 60%; }
+  .nt-cards { grid-template-columns: minmax(0, 1fr); }
   /* A swipeable row replaces the strips where there is no hover */
   .strips { height: 460px; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); padding-bottom: 24px; }
   .strips a { flex: 0 0 74vw !important; max-width: 340px; scroll-snap-align: start; }

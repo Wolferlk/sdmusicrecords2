@@ -3,6 +3,7 @@ import Link from 'next/link';
 import Contact from '@/components/Contact';
 import ListenButton from '@/components/ListenButton';
 import Mixer from '@/components/Mixer';
+import NewTools, { NewToolsStrip } from '@/components/NewTools';
 import PriceAsk from '@/components/PriceAsk';
 import Radio from '@/components/Radio';
 import Sleeve from '@/components/Sleeve';
@@ -29,7 +30,10 @@ export default async function Home() {
             </Link>
           </div>
         </div>
+        <NewToolsStrip />
       </section>
+
+      <NewTools />
 
       <section className="band ink artists-band">
         <div className="wrap band-head">
