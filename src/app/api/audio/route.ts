@@ -6,7 +6,7 @@ import { Readable } from 'node:stream';
 import { direct, nameFrom, readUrl, refusal, type FoundAudio } from '@/lib/studio/links';
 
 // Brings audio from a link into the studio tools, because most sites don't let a browser read their files directly.
-// It only ever opens public web addresses, and only ever passes on audio.
+// It only ever opens public web addresses, and only ever passes on audio, or a video to take the sound from.
 
 export const maxDuration = 60;
 
@@ -80,6 +80,7 @@ async function follow(start: URL, signal: AbortSignal) {
 }
 
 const AUDIO = /\.(mp3|wav|m4a|aac|ogg|oga|opus|flac)(\?|#|$)/i;
+const VIDEO = /\.(mp4|m4v|mov|webm)$/i;
 
 /** Audio files that a web page or a podcast feed mentions */
 function scan(html: string, base: URL): FoundAudio[] {
@@ -152,9 +153,9 @@ export async function GET(req: Request) {
       return found.length ? Response.json({ found }) : fail(422, 'No audio files were found on that page.');
     }
     const file = res.headers['content-disposition']?.match(/filename="?([^";]+)"?/i)?.[1] ?? url.pathname;
-    if (!/^(audio\/|video\/mp4|application\/ogg)/.test(type) && !(/octet-stream|force-download|^$/.test(type) && AUDIO.test(file))) {
+    if (!/^(audio\/|video\/(mp4|x-m4v|quicktime|webm)|application\/ogg)/.test(type) && !(/octet-stream|force-download|^$/.test(type) && (AUDIO.test(file) || VIDEO.test(file)))) {
       res.destroy();
-      return fail(422, 'That link isn’t an audio file.');
+      return fail(422, 'That link isn’t an audio or video file.');
     }
     if (Number(res.headers['content-length']) > MAX_AUDIO) {
       res.destroy();

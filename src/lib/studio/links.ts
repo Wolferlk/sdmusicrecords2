@@ -10,7 +10,15 @@ const closed: [RegExp, string][] = [
 /** Services that don't allow their audio to be taken out */
 export function refusal(url: URL) {
   const who = closed.find(([host]) => host.test(url.hostname))?.[1];
-  return who && `${who} doesn’t allow audio to be taken from its links. If the song is yours, upload the original file instead.`;
+  const instead = who === 'YouTube' ? 'If the video is yours, download it from YouTube Studio and upload that file here.' : 'If the song is yours, upload the original file instead.';
+  return who && `${who} doesn’t allow audio to be taken from its links. ${instead}`;
+}
+
+/** Where the owner of a YouTube video can download it: the three dots on this page, then Download. */
+export function ownerPage(url: URL) {
+  if (!/(^|\.)(youtube\.com|youtu\.be)$/.test(url.hostname)) return undefined;
+  const id = url.searchParams.get('v') ?? url.pathname.split('/').pop() ?? '';
+  return /^[\w-]{11}$/.test(id) ? `https://studio.youtube.com/video/${id}/edit` : 'https://studio.youtube.com';
 }
 
 /** Turns a Google Drive or Dropbox share link into the file itself. */

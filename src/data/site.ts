@@ -16,6 +16,7 @@ export const nav = [
   { href: '/artists', label: 'Artists' },
   { href: '/releases', label: 'Releases' },
   { href: '/allstudios', label: 'Studios' },
+  { href: '/tools', label: 'Tools' },
   { href: '/studio-pricing', label: 'Pricing' },
   { href: '/aboutus', label: 'About' },
   { href: '/join-label', label: 'Join the label' },

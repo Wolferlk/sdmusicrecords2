@@ -57,6 +57,16 @@ YouTube requires its player to stay visible and at least 200 x 200 pixels, so do
 
 To show an artist's Spotify player, set `spotifyId` in `artists.ts` (the part after `/artist/` in the Spotify link).
 
+## Music tools
+
+`/tools/editor` is a multitrack editor and `/tools/merge` joins songs. Both run in the visitor's browser with the Web Audio
+API, so uploads and recordings never reach the server. The editor keeps the last project in the browser's IndexedDB.
+
+- `src/lib/studio/engine.ts`: playing, effects and the WAV export. Both tools use it.
+- `src/lib/studio/library.ts`: decoding, size limits and saving.
+- `src/app/api/audio/route.ts`: fetches audio from a pasted link. It refuses private addresses, anything that isn't audio,
+  and services that don't allow it (`src/lib/studio/links.ts`).
+
 ## Forms
 
 Every form is saved in MongoDB, in the `submissions` collection. Copy `.env.example` to `.env.local`, fill in

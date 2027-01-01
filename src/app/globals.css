@@ -69,7 +69,7 @@ button { cursor: pointer; }
 .btn-light:hover { background: var(--ink); color: var(--white); }
 .btn-red { background: var(--red); color: var(--white); }
 .btn-red:hover { background: var(--deep); }
-.btn-line { border-color: currentColor; }
+.btn-line { border-color: currentColor; background: none; }
 .btn-line:hover { background: var(--white); color: var(--ink); border-color: var(--white); }
 .btn:disabled { opacity: 0.6; cursor: wait; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }

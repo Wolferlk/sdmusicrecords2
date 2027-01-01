@@ -18,7 +18,8 @@ const columns = [
     links: [
       { href: '/allstudios', label: 'Our studios' },
       { href: '/studio-pricing', label: 'Pricing' },
-      { href: '/support', label: 'Earn from your music' },
+      { href: '/tools/editor', label: 'Online editor' },
+      { href: '/tools/merge', label: 'Merge songs' },
     ],
   },
   {
@@ -27,6 +28,7 @@ const columns = [
       { href: '/aboutus', label: 'About' },
       { href: '/join-label', label: 'Join the label' },
       { href: '/submit-demo', label: 'Submit demo' },
+      { href: '/support', label: 'Earn from your music' },
     ],
   },
 ];

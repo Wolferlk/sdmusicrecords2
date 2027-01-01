@@ -1,7 +1,7 @@
 import type { Project } from './project';
 
 /** Every recording in use, decoded and ready to play. The original files are kept in the browser's own storage. */
-export type Recording = { id: string; name: string; buffer: AudioBuffer; peaks: Float32Array; loudness: number };
+export type Recording = { id: string; name: string; blob: Blob; buffer: AudioBuffer; peaks: Float32Array; loudness: number };
 
 export const RATE = 44100;
 /** Points of waveform for each second */
@@ -72,13 +72,13 @@ export async function addRecording(blob: Blob, name: string, id: string = crypto
   try {
     buffer = await decode(blob);
   } catch {
-    throw new Error(`${name} isn’t audio this browser can read. Try an MP3, WAV or M4A file.`);
+    throw new Error(`${name} isn’t audio this browser can read. Try an MP3, WAV, M4A or MP4 file.`);
   }
   if (buffer.duration > MAX_FILE) throw tooLong;
   const total = [...library.values()].reduce((s, r) => s + r.buffer.duration, 0);
   if (total + buffer.duration > MAX_TOTAL)
     throw new Error(`There’s no room for ${name}. A project can hold ${minutes(MAX_TOTAL)} minutes of recordings.`);
-  const r: Recording = { id, name, buffer, ...measure(buffer) };
+  const r: Recording = { id, name, blob, buffer, ...measure(buffer) };
   library.set(id, r);
   if (save) await put('audio', id, { blob, name }).catch(() => {});
   return r;
@@ -153,6 +153,10 @@ export async function loadProject(): Promise<Project | null> {
 
 /** Add tracks to whatever is already open in the editor, so nothing there is lost. */
 export async function sendToEditor(p: Project) {
+  for (const id of new Set(p.tracks.flatMap((t) => t.clips.map((c) => c.audio)))) {
+    const r = library.get(id);
+    if (r) await put('audio', id, { blob: r.blob, name: r.name });
+  }
   const old = await readProject().catch(() => undefined);
   await saveProject(old?.tracks.length ? { ...old, tracks: [...old.tracks, ...p.tracks] } : p);
 }

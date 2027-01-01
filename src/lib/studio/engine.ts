@@ -163,7 +163,7 @@ export function seek(at: number, p: Project) {
   }
 }
 
-/** Play from a moment. With `open` it keeps going past the last clip, for recording. */
+/** Play from a moment. With `open` it keeps going past the last clip, for recording. Gives the seconds until it sounds. */
 export async function play(p: Project, from = position(), open = false, click = false) {
   const c = context();
   await c.resume();
@@ -195,6 +195,7 @@ export async function play(p: Project, from = position(), open = false, click = 
   live = { out, meter, strips, sources, from, at, end: open ? Infinity : end, timer: setInterval(tick, 50) };
   tick();
   tell();
+  return at - c.currentTime + (c.outputLatency || c.baseLatency || 0);
 }
 
 /** Turn knobs while it plays. */
